@@ -1,0 +1,33 @@
+<form id="payment-form">
+  <div id="card-element"></div>
+  <button type="btn-buy">Pay</button>
+</form>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe("pk_live_51SgwiHFGlSoFL2OiElfY9eYupgaEYnH6WVKo62Z6tjGCcdQ9NSSXeZIalZWjnwebWL2rWsSos8oObos12PmnMsPp007ofvxsHq");
+  const elements = stripe.elements();
+  const card = elements.create("card");
+  card.mount("#card-element");
+
+  const form = document.getElementById("payment-form");
+  form.addEventListener("btn-buy", async (e) => {
+    e.preventDefault();
+    const { paymentMethod, error } = await stripe.createPaymentMethod({
+      type: "card",
+      card: card,
+    });
+    if (error) {
+      console.log(error);
+    } else {
+      // Send paymentMethod.id to your server to create a payment
+      fetch("/charge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payment_method_id: paymentMethod.id })
+      });
+    }
+  }
+  )
+;
+</script> 
